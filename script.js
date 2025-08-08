@@ -1,71 +1,95 @@
-// Computer  chooses option
-// User chooses option
-// Compare options
-// Update score
-// Show final winner
+//Player clicks a choice button → playRound()
+//runs → result & scores update in DOM.
+//When someone reaches 5 
+//points → disable choice buttons → show 
+// restart option.
+
+// === Buttons ===
+const choiceButtons = document.querySelectorAll(".choice"); // All Rock/Paper/Scissors buttons
+const restartButtonOverlay = document.getElementById("restart-overlay");   // Restart button
+
+// === Scoreboard ===
+const playerScoreDisplay = document.getElementById("player-score");   // Player score text
+const computerScoreDisplay = document.getElementById("computer-score"); // Computer score text
+
+// === Results ===
+const roundResultDisplay = document.getElementById("round-result"); // Round message
+const finalResultDisplay = document.getElementById("final-result"); // Final winner message
+
+let playerScore = 0;
+let computerScore = 0;
+
+
 
 const choices = ["rock", "paper", "scissors"]
+
+choiceButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        const playerChoice = button.dataset.choice; // Get player's choice from button data attribute
+        const computerChoice = getComputerChoice(); // Get computer's choice
+        playRound(computerChoice, playerChoice); // Play a round with both choices
+    });
+});
+
+restartButtonOverlay.addEventListener("click", () => {
+    playerScore = 0; // Reset player score
+    computerScore = 0; // Reset computer score
+    playerScoreDisplay.textContent = playerScore; // Update player score display
+    computerScoreDisplay.textContent = computerScore; // Update computer score display
+    roundResultDisplay.textContent = ""; // Clear round result display
+    document.getElementById("game-over").style.display = "none"; // Hide restart overlay
+    choiceButtons.forEach(button => button.disabled = false); // Enable choice buttons
+})
+
 
 function getComputerChoice() {
     let randomIndex = Math.floor(Math.random() * 3)
     return choices[randomIndex]
 }
 
-let playerScore = 0;
-let computerScore = 0;
-
 function playRound(computerChoice, playerChoice) {
 
-    
-        if (!choices.includes(playerChoice)) {
-            console.log("Your choice is invalid. Please try again")
-            return;
-        }
-
     if (computerChoice === playerChoice) {       
-        console.log(`Computer chose: ${computerChoice}, You Chose: ${playerChoice}`)
-        console.log("That's a tie")
+        roundResultDisplay.textContent = `Tie! (Computer: ${computerChoice})`
+        
+        roundResultDisplay.classList.remove("show");
+        void roundResultDisplay.offsetWidth; // Forces reflow so animation restarts
+        roundResultDisplay.classList.add("show");
+
     } else if ((computerChoice === "paper" && playerChoice === "scissors") ||
     (computerChoice === "scissors" && playerChoice === "rock") ||
     (computerChoice === "rock" && playerChoice === "paper")) {
-        playerScore++
-        console.log(`Computer chose: ${computerChoice}, You Chose: ${playerChoice}`)
-        console.log("You win")
-    }  else{
-        computerScore++
-        console.log(`Computer chose: ${computerChoice}, You Chose: ${playerChoice}`)
-        console.log("You lose")
-    }
-
-}
-
-function playGame() {
+        playerScoreDisplay.textContent = ++playerScore;
+        roundResultDisplay.textContent = `You won! (Computer: ${computerChoice})`
     
+        roundResultDisplay.classList.remove("show");
+        void roundResultDisplay.offsetWidth; // Forces reflow so animation restarts
+        roundResultDisplay.classList.add("show");
 
-    for (let i = 0; i < 5; i++) {
-        let computerChoice = getComputerChoice()
-        playerChoice = prompt("Pick from rock, paper or scissors").toLowerCase().trim()
-        if (!playerChoice) {
-            console.log("You didn't make a choice. Please try again")
-            i--;
-            continue;
-        }
-        if (!choices.includes(playerChoice)) {
-            console.log("Invalid choice, try again");
-            i--;
-            continue;
-        }
-        playRound(computerChoice, playerChoice)
+    }  else{
+        computerScoreDisplay.textContent = ++computerScore;
+        roundResultDisplay.textContent = `You lost! (Computer: ${computerChoice})`
+        
+        roundResultDisplay.classList.remove("show");
+        void roundResultDisplay.offsetWidth; // Forces reflow so animation restarts
+        roundResultDisplay.classList.add("show");
+
     }
-    if (playerScore > computerScore) {
-            console.log(`You scored: ${playerScore} \n Computer scored: ${computerScore}`)
-        } else if (computerScore === playerScore) {
-            console.log("You tied with the computer")
-            console.log(`You scored: ${playerScore} , Computer scored: ${computerScore}`)
-        } else {
-            console.log("You lose. Better luck next time")
-            console.log(`You scored: ${playerScore} , Computer scored: ${computerScore}`) 
-        }
+
+    if (playerScore >= 5) {
+    gameOver("You won the game! Click restart to play again");
+    choiceButtons.forEach(button => button.disabled = true); // Disable choice buttons
+    return;
+    }
+    if (computerScore >= 5) {
+    gameOver("You lost the game! Click restart to play again");
+    choiceButtons.forEach(button => button.disabled = true); // Disable choice buttons
+    return;
+    }
+
 }
 
-playGame()
+function gameOver(message) {
+    document.getElementById("final-result-overlay").textContent = message;
+    document.getElementById("game-over").style.display = "flex"
+}
